@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GALAPITIYAGAMA SANASA BANK - Guest System</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a1f3d;--navy2:#16365f;--gold:#ffaa00;--teal:#008891;
+  --bg:#f0f4f8;--white:#fff;--border:#e2e8f0;--muted:#64748b;
+  --danger:#e63946;--green:#16a34a;--radius:10px;--shadow:0 2px 10px rgba(0,0,0,.09);
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:#1e293b;min-height:100vh}
+
+/* HEADER */
+header{background:var(--navy);color:#fff;padding:.9rem 2rem;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold);gap:1rem;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:.75rem}
+.logo-icon{width:44px;height:44px;background:var(--gold);color:var(--navy);font-weight:800;font-size:1.1rem;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo h1{font-size:1.1rem;font-weight:700;line-height:1.25}
+.logo p{font-size:.75rem;color:var(--gold);font-weight:500}
+.hdr-right{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.hdr-right label{font-size:.82rem;color:#e2e8f0;white-space:nowrap}
+.hdr-right select{padding:.4rem .75rem;border-radius:7px;border:none;background:var(--navy2);color:#fff;font-family:'Outfit',sans-serif;font-size:.82rem;outline:none;min-width:160px;cursor:pointer}
+#btn-add-ev{width:32px;height:32px;border-radius:7px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.18s;flex-shrink:0}
+#btn-add-ev:hover{background:rgba(255,255,255,.18)}
+
+/* TABS */
+.tabs{display:flex;gap:0;background:var(--navy2);padding:0 2rem}
+.tab{padding:.65rem 1.4rem;color:rgba(255,255,255,.65);font-weight:600;font-size:.87rem;cursor:pointer;border-bottom:3px solid transparent;transition:.18s;user-select:none}
+.tab.active{color:#fff;border-bottom-color:var(--gold)}
+.tab:hover:not(.active){color:#fff}
+
+/* MAIN */
+main{padding:1.4rem 2rem;max-width:1520px;margin:0 auto}
+.tab-content{display:none}.tab-content.active{display:block}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.4rem}
+.stat{background:var(--white);border-radius:var(--radius);padding:1rem 1.3rem;display:flex;align-items:center;gap:.9rem;box-shadow:var(--shadow);border:1px solid var(--border);transition:.2s}
+.stat:hover{transform:translateY(-2px)}
+.stat-ic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+.ic-b{background:#eff6ff;color:#2563eb}.ic-g{background:#fef3c7;color:#d97706}.ic-t{background:#ecfdf5;color:#059669}.ic-r{background:#fef2f2;color:#dc2626}
+.stat-v{font-size:1.7rem;font-weight:800;line-height:1}.stat-l{font-size:.77rem;color:var(--muted);margin-top:.15rem}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:420px 1fr;gap:1.4rem;align-items:start}
+@media(max-width:1060px){.grid{grid-template-columns:1fr}}
+.left{display:flex;flex-direction:column;gap:1.4rem}
+
+/* CARD */
+.card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.card-hd{padding:.85rem 1.3rem;border-bottom:1px solid var(--border);background:#fafbfc;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.card-hd h2{font-size:.95rem;font-weight:700;color:var(--navy)}
+.card-bd{padding:1.3rem}
+
+/* FORM */
+.fg{display:flex;flex-direction:column;gap:.28rem;margin-bottom:.85rem}
+.fg label{font-size:.79rem;font-weight:600;color:var(--navy2)}
+.fg input,.fg select{padding:.52rem .82rem;border:1.5px solid var(--border);border-radius:7px;font-family:'Outfit',sans-serif;font-size:.85rem;outline:none;transition:.18s;width:100%;background:#fff;color:#1e293b}
+.fg input:focus,.fg select:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(10,31,61,.1)}
+.fg input[readonly]{background:#f8fafc;color:var(--muted);cursor:default}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.req{color:var(--danger)}
+.form-btns{display:flex;gap:.5rem;margin-top:.4rem;flex-wrap:wrap}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.52rem .95rem;border-radius:7px;border:1.5px solid transparent;font-family:'Outfit',sans-serif;font-weight:600;font-size:.83rem;cursor:pointer;transition:.18s;white-space:nowrap}
+.btn-primary{background:var(--gold);color:var(--navy);border-color:var(--gold)}.btn-primary:hover{background:#e09500}
+.btn-sec{background:var(--white);color:#374151;border-color:var(--border)}.btn-sec:hover{background:#f8fafc}
+.btn-ok{background:var(--teal);color:#fff;border-color:var(--teal)}.btn-ok:hover:not(:disabled){background:#007078}
+.btn-ok:disabled{background:#cbd5e1;color:#94a3b8;border-color:#cbd5e1;cursor:not-allowed}
+.btn-del{background:#fee2e2;color:var(--danger);border-color:#fecaca}.btn-del:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn-green{background:#dcfce7;color:var(--green);border-color:#bbf7d0}.btn-green:hover{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-purple{background:#f3e8ff;color:#7c3aed;border-color:#ddd6fe}.btn-purple:hover{background:#7c3aed;color:#fff}
+.btn-sm{padding:.34rem .62rem;font-size:.76rem}
+.tbl-btn{background:none;border:none;cursor:pointer;padding:4px 5px;border-radius:5px;color:var(--muted);transition:.15s;display:inline-flex;align-items:center}
+.tbl-btn:hover{background:#f1f5f9;color:#0f172a}.tbl-btn.tdel:hover{background:#fee2e2;color:var(--danger)}.tbl-btn.tpr:hover{background:#e0f2f1;color:var(--teal)}
+
+/* PREVIEW */
+.prev-wrap{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;padding:1rem;background:#f8fafc;border-bottom:1px solid var(--border)}
+.label{width:6cm;height:3cm;background:#fff;border:1px dashed #94a3b8;padding:2mm 3mm;display:flex;flex-direction:column;font-family:Arial,sans-serif;color:#000;overflow:hidden;box-sizing:border-box}
+.lb-bank{font-size:8.5px;font-weight:900;text-align:center;border-bottom:0.5px solid #000;padding-bottom:1.5px;letter-spacing:0.2px;text-transform:uppercase;line-height:1.1;flex-shrink:0}
+.lb-event{font-size:7.5px;font-weight:700;text-align:center;margin-top:1.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1;flex-shrink:0;color:#333}
+.lb-name{font-size:11.5px;font-weight:900;text-align:center;margin-top:2.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2;flex-shrink:0}
+.lb-desig{font-size:7.5px;text-align:center;color:#444;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1.5px;line-height:1.1;flex-shrink:0}
+.lb-foot{display:flex;justify-content:space-between;align-items:flex-end;border-top:0.4px solid #ccc;padding-top:2px;margin-top:auto;flex-shrink:0}
+.lb-bc{width:55%;height:18px;flex-shrink:0}.lb-bc svg{width:100%;height:100%}
+.lb-cbox{text-align:right;flex-shrink:0;width:42%}.lb-code{font-size:8.5px;font-weight:800;letter-spacing:0.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}.lb-type{font-size:5.5px;font-weight:700;color:#555;letter-spacing:0.2px;white-space:nowrap;line-height:1}
+
+/* TABLE */
+.tbar{display:flex;gap:.75rem;padding:.8rem 1.3rem;border-bottom:1px solid var(--border);background:#fafbfc;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.srch{position:relative;flex:1;min-width:160px}
+.srch svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.srch input{padding:.46rem .82rem .46rem 1.85rem;border:1.5px solid var(--border);border-radius:7px;font-family:'Outfit',sans-serif;font-size:.82rem;width:100%;outline:none}
+.srch input:focus{border-color:var(--navy2)}
+.filt select{padding:.46rem .72rem;border:1.5px solid var(--border);border-radius:7px;font-family:'Outfit',sans-serif;font-size:.8rem;outline:none;background:#fff}
+.twrap{overflow-x:auto;max-height:420px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+thead th{background:#f8fafc;color:var(--navy2);font-weight:700;padding:.62rem 1rem;border-bottom:2px solid var(--border);position:sticky;top:0;z-index:1;white-space:nowrap}
+tbody td{padding:.62rem 1rem;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:hover{background:#fafbfc}
+.empty-td{text-align:center;color:var(--muted);padding:3rem 1rem;font-style:italic}
+.bdg{display:inline-block;padding:.13rem .46rem;border-radius:4px;font-size:.71rem;font-weight:600}
+.b-ch{background:#fffbeb;color:#b45309}.b-sp{background:#fef2f2;color:#b91c1c}.b-in{background:#f0fdf4;color:#15803d}.b-st{background:#f5f3ff;color:#6d28d9}
+.racts{display:flex;gap:.3rem}
+
+/* CHECKBOX */
+.chk{display:inline-flex;align-items:center;cursor:pointer}
+.chk input{display:none}
+.chkbox{width:17px;height:17px;border:2px solid #cbd5e1;border-radius:4px;display:flex;align-items:center;justify-content:center;background:#fff;transition:.15s;flex-shrink:0}
+.chk input:checked+.chkbox{background:var(--teal);border-color:var(--teal)}
+.chk input:checked+.chkbox::after{content:'';display:block;width:4px;height:7px;border:2px solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:1px}
+
+/* TABLE FOOTER */
+.tfoot{display:flex;justify-content:space-between;align-items:center;padding:.72rem 1.3rem;border-top:1px solid var(--border);background:#fafbfc;flex-wrap:wrap;gap:.5rem}
+.tfoot-l{display:flex;gap:.42rem;flex-wrap:wrap}
+.list-hd-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.55rem}
+.lht{display:flex;gap:.45rem;flex-wrap:wrap}
+.lht-title h2{font-size:.95rem;font-weight:700;color:var(--navy)}
+.lht-title p{font-size:.79rem;color:var(--teal);font-weight:600;margin-top:.1rem}
+
+/* COUNTER VIEW */
+.counter-wrap{max-width:900px;margin:0 auto}
+.counter-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.75rem}
+.counter-stats{display:flex;gap:1rem;flex-wrap:wrap}
+.csm{background:var(--white);border-radius:8px;padding:.7rem 1.1rem;border:1px solid var(--border);box-shadow:var(--shadow);text-align:center}
+.csm-v{font-size:1.5rem;font-weight:800}.csm-l{font-size:.75rem;color:var(--muted)}
+.c-green{color:var(--green)}.c-red{color:var(--danger)}.c-navy{color:var(--navy)}
+.counter-table{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.counter-srch{padding:.85rem 1.3rem;border-bottom:1px solid var(--border);background:#fafbfc}
+.counter-srch input{width:100%;padding:.5rem .9rem;border:1.5px solid var(--border);border-radius:7px;font-family:'Outfit',sans-serif;font-size:.86rem;outline:none}
+.counter-srch input:focus{border-color:var(--navy2)}
+.ctwrap{overflow-y:auto;max-height:calc(100vh - 320px)}
+.ctable{width:100%;border-collapse:collapse;font-size:.87rem}
+.ctable thead th{background:var(--navy);color:#fff;padding:.7rem 1rem;text-align:left;position:sticky;top:0;z-index:1;font-weight:600}
+.ctable tbody td{padding:.65rem 1rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.ctable tbody tr:hover{background:#f8fafc}
+.ctable tbody tr.attended{background:#f0fdf4}
+.ctable tbody tr.attended td{color:var(--green)}
+.attend-btn{padding:.4rem 1rem;border-radius:20px;border:2px solid;font-family:'Outfit',sans-serif;font-weight:700;font-size:.8rem;cursor:pointer;transition:.18s;min-width:110px;text-align:center}
+.attend-btn.not-yet{background:#fff;border-color:#cbd5e1;color:var(--muted)}
+.attend-btn.not-yet:hover{border-color:var(--green);color:var(--green);background:#f0fdf4}
+.attend-btn.yes{background:var(--green);border-color:var(--green);color:#fff}
+.attend-btn.yes:hover{background:#15803d}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(10,31,61,.6);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:9999;padding:1rem}
+.modal-bg.open{display:flex}
+.modal-box{background:#fff;border-radius:13px;width:100%;max-width:450px;box-shadow:0 24px 48px rgba(0,0,0,.22);overflow:hidden;animation:ms .22s ease}
+@keyframes ms{from{transform:translateY(-16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-hd{background:var(--navy);color:#fff;padding:1rem 1.3rem;display:flex;justify-content:space-between;align-items:center}
+.modal-hd h3{font-size:.95rem;font-weight:700}
+.mclose{background:none;border:none;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center}
+.modal-bd{padding:1.3rem}
+.modal-btns{display:flex;gap:.5rem;margin-top:.4rem;justify-content:flex-end}
+
+/* PRINT */
+#print-area{display:none}
+@media print{
+  body>*{display:none!important}
+  #print-area{display:block!important;background:#fff;color:#000}
+
+  /* LABELS */
+  .pr-labels{width:210mm;padding:8mm 5mm}
+  .pg{display:flex;flex-direction:column;gap:2.5mm}
+  .pg-row{display:flex;gap:.5mm;page-break-inside:avoid}
+  .plabel{width:6cm!important;height:3cm!important;min-width:6cm!important;min-height:3cm!important;background:#fff!important;border:.3mm dashed #000!important;padding:2mm 3mm!important;display:flex!important;flex-direction:column!important;font-family:Arial,sans-serif!important;color:#000!important;box-sizing:border-box!important;overflow:hidden!important}
+  .plabel .lb-bank{font-size:8pt!important;font-weight:900!important;border-bottom:.3mm solid #000!important;text-align:center!important;padding-bottom:.4mm!important;text-transform:uppercase!important;line-height:1.1!important;flex-shrink:0!important}
+  .plabel .lb-event{font-size:7pt!important;font-weight:bold!important;text-align:center!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;line-height:1.1!important;flex-shrink:0!important}
+  .plabel .lb-name{font-size:10.5pt!important;font-weight:900!important;text-align:center!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;line-height:1.2!important;flex-shrink:0!important}
+  .plabel .lb-desig{font-size:7pt!important;text-align:center!important;overflow:hidden!important;white-space:nowrap!important;line-height:1.1!important;flex-shrink:0!important}
+  .plabel .lb-foot{display:flex!important;justify-content:space-between!important;align-items:flex-end!important;border-top:.2mm solid #000!important;padding-top:.5mm!important;margin-top:auto!important;flex-shrink:0!important}
+  .plabel .lb-bc{width:55%!important;height:16px!important;flex-shrink:0!important}
+  .plabel .lb-bc svg{width:100%!important;height:100%!important}
+  .plabel .lb-cbox{text-align:right!important;flex-shrink:0!important;width:42%!important}
+  .plabel .lb-code{font-size:8pt!important;font-weight:900!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.1!important}
+  .plabel .lb-type{font-size:5pt!important;font-weight:bold!important;white-space:nowrap!important;line-height:1!important}
+
+  /* REPORT */
+  .pr-report{width:210mm;padding:12mm 15mm;font-family:Arial,sans-serif;color:#000}
+  .rpt-bank{font-size:13pt;font-weight:900;text-align:center;letter-spacing:.5px;text-transform:uppercase}
+  .rpt-ev{font-size:10pt;font-weight:bold;text-align:center;margin-top:3mm}
+  .rpt-title{font-size:11pt;font-weight:900;text-align:center;margin:4mm 0;border-top:1px solid #000;border-bottom:1px solid #000;padding:2mm 0;letter-spacing:.3px}
+  .rpt-meta{font-size:8pt;display:flex;justify-content:space-between;margin-bottom:4mm;color:#444}
+  .rpt-table{width:100%;border-collapse:collapse;font-size:9pt}
+  .rpt-table th{background:#000;color:#fff;padding:3mm 2.5mm;text-align:left;font-weight:bold;font-size:8.5pt}
+  .rpt-table td{padding:2.8mm 2.5mm;border-bottom:.3mm solid #ccc;vertical-align:middle}
+  .rpt-table tr:nth-child(even) td{background:#f5f5f5}
+  .rpt-circle{width:16px;height:16px;border:1.5px solid #000;border-radius:50%;display:inline-block}
+  .rpt-footer{margin-top:8mm;font-size:8pt;text-align:center;color:#666;border-top:.5px solid #ccc;padding-top:3mm}
+
+  .page-break{page-break-after:always;height:0!important}
+}
+</style>
+</head>
+<body>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-ev">
+  <div class="modal-box">
+    <div class="modal-hd"><h3>නව වැඩසටහනක් සාදන්න</h3><button class="mclose" id="m-close">&#215;</button></div>
+    <div class="modal-bd">
+      <form id="ev-form">
+        <div class="fg"><label>වැඩසටහනේ නම <span class="req">*</span></label><input id="ev-name" type="text" placeholder="e.g. 78 වන මහා සභා රැස්වීම 2026" required autocomplete="off"></div>
+        <div class="fg"><label>කේත උපසර්ගය</label><input id="ev-prefix" type="text" value="GSCS-" autocomplete="off"></div>
+        <div class="modal-btns">
+          <button type="button" class="btn btn-sec" id="m-cancel">අවලංගු</button>
+          <button type="submit" class="btn btn-primary">✓ Event සාදන්න</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT CONTAINER -->
+<div id="print-area"></div>
+
+<!-- APP -->
+<div id="app">
+<header>
+  <div class="logo">
+    <div class="logo-icon">GS</div>
+    <div><h1>GALAPITIYAGAMA SANASA BANK</h1><p>අමුත්තන් ලියාපදිංචි කිරීමේ පද්ධතිය</p></div>
+  </div>
+  <div class="hdr-right">
+    <label>වැඩසටහන:</label>
+    <select id="ev-sel"></select>
+    <button id="btn-add-ev" type="button" title="නව වැඩසටහනක් +">+</button>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" data-tab="reg">📝 ලියාපදිංචිය</div>
+  <div class="tab" data-tab="counter">✅ ප්‍රවේශ ලේඛනය</div>
+</div>
+
+<main>
+  <!-- TAB 1: REGISTRATION -->
+  <div class="tab-content active" id="tab-reg">
+    <div class="stats">
+      <div class="stat"><div class="stat-ic ic-b">👥</div><div><div class="stat-v" id="s-tot">0</div><div class="stat-l">මුළු ලියාපදිංචි</div></div></div>
+      <div class="stat"><div class="stat-ic ic-g">⭐</div><div><div class="stat-v" id="s-vip">0</div><div class="stat-l">ප්‍රධාන / විශේෂ</div></div></div>
+      <div class="stat"><div class="stat-ic ic-t">📋</div><div><div class="stat-v" id="s-inv">0</div><div class="stat-l">ආරාධිත / කාර්ය</div></div></div>
+    </div>
+
+    <div class="grid">
+      <div class="left">
+        <!-- FORM -->
+        <div class="card">
+          <div class="card-hd"><h2>ලියාපදිංචි කිරීමේ පෝරමය</h2></div>
+          <div class="card-bd">
+            <form id="g-form" autocomplete="off">
+              <input type="hidden" id="edit-id">
+              <div class="fg"><label>අමුත්තාගේ නම <span class="req">*</span></label><input id="g-name" type="text" placeholder="නම ලියන්න..." required></div>
+              <div class="row2">
+                <div class="fg"><label>තනතුර / ආයතනය</label><input id="g-desig" type="text" placeholder="Designation"></div>
+                <div class="fg"><label>කාණ්ඩය</label>
+                  <select id="g-cat">
+                    <option value="Chief Guest">ප්‍රධාන</option>
+                    <option value="Special Guest">විශේෂ</option>
+                    <option value="Invitee" selected>ආරාධිත</option>
+                    <option value="Staff">කාර්ය</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row2">
+                <div class="fg"><label>ස්වයංක්‍රීය කේතය</label><input id="g-code" type="text" readonly></div>
+                <div class="fg"><label>Label Override (Optional)</label><input id="g-override" type="text" placeholder="Label title override"></div>
+              </div>
+              <div class="form-btns">
+                <button type="submit" class="btn btn-primary" id="g-submit">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  <span id="g-submit-lbl">ලියාපදිංචි කරන්න</span>
+                </button>
+                <button type="button" class="btn btn-sec" id="g-cancel">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- PREVIEW -->
+        <div class="card">
+          <div class="card-hd"><h2>Label Preview (6cm × 3cm)</h2><span style="font-size:.71rem;background:#f1f5f9;color:#475569;padding:.17rem .48rem;border-radius:20px;font-weight:600">A4 Ready</span></div>
+          <div class="prev-wrap">
+            <div class="label">
+              <div class="lb-bank">GALAPITIYAGAMA SANASA BANK</div>
+              <div class="lb-event" id="pv-ev1">Event</div>
+              <div class="lb-name" id="pv-nm1">GUEST NAME</div>
+              <div class="lb-desig" id="pv-dg1">Designation</div>
+              <div class="lb-foot"><div class="lb-bc" id="pv-bc1"></div><div class="lb-cbox"><div class="lb-code" id="pv-cd1">GSCS-000</div><div class="lb-type">SEAT COPY</div></div></div>
+            </div>
+            <div class="label">
+              <div class="lb-bank">GALAPITIYAGAMA SANASA BANK</div>
+              <div class="lb-event" id="pv-ev2">Event</div>
+              <div class="lb-name" id="pv-nm2">GUEST NAME</div>
+              <div class="lb-desig" id="pv-dg2">Designation</div>
+              <div class="lb-foot"><div class="lb-bc" id="pv-bc2"></div><div class="lb-cbox"><div class="lb-code" id="pv-cd2">GSCS-000</div><div class="lb-type">GUEST COPY</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GUEST LIST -->
+      <div class="card" style="height:100%">
+        <div class="card-hd list-hd-top">
+          <div class="lht-title"><h2>අමුත්තන්ගේ ලැයිස්තුව</h2><p id="ev-display-name">—</p></div>
+          <div class="lht">
+            <button class="btn btn-ok btn-sm" id="btn-print-sel" disabled>🖨 Print Selected</button>
+            <button class="btn btn-purple btn-sm" id="btn-print-all">🖨 Print All Labels</button>
+            <button class="btn btn-green btn-sm" id="btn-report">📄 Print Report</button>
+          </div>
+        </div>
+        <div class="tbar">
+          <div class="srch">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="srch" type="text" placeholder="නම හෝ කේතය සොයන්න...">
+          </div>
+          <div class="filt"><select id="filt-cat">
+            <option value="all">සියලු කාණ්ඩ</option>
+            <option value="Chief Guest">ප්‍රධාන</option>
+            <option value="Special Guest">විශේෂ</option>
+            <option value="Invitee">ආරාධිත</option>
+            <option value="Staff">කාර්ය</option>
+          </select></div>
+        </div>
+        <div class="twrap">
+          <table>
+            <thead><tr>
+              <th width="36"><label class="chk"><input id="chk-all" type="checkbox"><span class="chkbox"></span></label></th>
+              <th width="85">කේතය</th><th>නම</th><th>තනතුර</th><th width="100">කාණ්ඩය</th><th width="90">ක්‍රියා</th>
+            </tr></thead>
+            <tbody id="tbl"></tbody>
+          </table>
+        </div>
+        <div class="tfoot">
+          <div class="tfoot-l">
+            <button class="btn btn-sec btn-sm" id="btn-exp">⬇ Export CSV</button>
+            <button class="btn btn-sec btn-sm" id="btn-imp">⬆ Import CSV</button>
+            <input id="csv-in" type="file" accept=".csv" style="display:none">
+          </div>
+          <button class="btn btn-del btn-sm" id="btn-rst">🗑 Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: COUNTER -->
+  <div class="tab-content" id="tab-counter">
+    <div class="counter-wrap">
+      <div class="counter-hd">
+        <div>
+          <h2 style="font-size:1.1rem;font-weight:700;color:var(--navy)">ප්‍රවේශ ලේඛනය</h2>
+          <p style="font-size:.82rem;color:var(--muted);margin-top:.2rem" id="counter-ev-name">—</p>
+        </div>
+        <div class="counter-stats">
+          <div class="csm"><div class="stat-v c-navy" id="cs-tot">0</div><div class="stat-l">ලියාපදිංචි</div></div>
+          <div class="csm"><div class="stat-v c-green" id="cs-att">0</div><div class="stat-l">පැමිණියා ✓</div></div>
+          <div class="csm"><div class="stat-v c-red" id="cs-not">0</div><div class="stat-l">නොපැමිණියා</div></div>
+        </div>
+      </div>
+      <div class="counter-table">
+        <div class="counter-srch"><input type="text" id="c-srch" placeholder="නම හෝ කේතය සොයන්න..."></div>
+        <div class="ctwrap">
+          <table class="ctable">
+            <thead><tr>
+              <th width="50">අංකය</th>
+              <th width="90">කේතය</th>
+              <th>නම</th>
+              <th>තනතුර</th>
+              <th width="100">කාණ්ඩය</th>
+              <th width="140">පැමිණීම</th>
+            </tr></thead>
+            <tbody id="c-tbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+// ── BARCODE (Code 39) ──
+const P39={
+  '0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw',
+  '5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',
+  'A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnnwnnw','E':'wnnnnwwnn',
+  'F':'nnwnnwwnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnnwwnn',
+  'K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnnwnnw','O':'wnnnnwnwn',
+  'P':'nnwnnwnwn','Q':'nnnnnnnww','R':'wnnnnnnww','S':'nnwnnnnww','T':'nnnnnwnwn',
+  'U':'wwnnnnnnn','V':'nwwnnnnnn','W':'wwwnnnnnn','X':'nwnnnwnnn','Y':'wwnnnwnnn',
+  'Z':'nwwnnwnnn','-':'nwnnnnwnw','.':'wwnnnnnwn','*':'nwnnwnwnn'
+};
+function barSVG(text){
+  const s='*'+text.toUpperCase().replace(/[^A-Z0-9\-\.]/g,'')+'*';
+  let x=0,r='';const N=1.3,W=3.2,H=34;
+  for(let i=0;i<s.length;i++){
+    const p=P39[s[i]]||P39['*'];
+    for(let j=0;j<9;j++){
+      const w=p[j]==='w'?W:N;
+      if(j%2===0)r+=`<rect x="${x.toFixed(2)}" y="0" width="${w.toFixed(2)}" height="${H}" fill="#000"/>`;
+      x+=w;
+    }
+    x+=N;
+  }
+  return `<svg viewBox="0 0 ${x.toFixed(2)} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${r}</svg>`;
+}
+
+// ── STATE ──
+const K={E:'gscs_ev_v5',G:'gscs_gu_v5',A:'gscs_ae_v5'};
+let D={ev:[],gu:[],aid:null};
+function loadDB(){
+  try{D.ev=JSON.parse(localStorage.getItem(K.E)||'[]');D.gu=JSON.parse(localStorage.getItem(K.G)||'[]');D.aid=localStorage.getItem(K.A)||null;if(D.ev.length&&!D.ev.find(e=>e.id===D.aid))D.aid=D.ev[0].id;if(!D.ev.length)D.aid=null;}catch(_){D={ev:[],gu:[],aid:null}}
+}
+function saveDB(){try{localStorage.setItem(K.E,JSON.stringify(D.ev));localStorage.setItem(K.G,JSON.stringify(D.gu));D.aid?localStorage.setItem(K.A,D.aid):localStorage.removeItem(K.A);}catch(_){}}
+function getEv(){return D.ev.find(e=>e.id===D.aid)||null}
+function getGuests(){return D.gu.filter(g=>g.eid===D.aid)}
+function nextCode(){
+  const e=getEv();if(!e)return 'GSCS-001';
+  const p=e.prefix||'GSCS-';let m=0;
+  getGuests().forEach(g=>{if(g.code&&g.code.startsWith(p)){const n=parseInt(g.code.slice(p.length),10);if(!isNaN(n)&&n>m)m=n;}});
+  return p+String(m+1).padStart(3,'0');
+}
+
+// ── TABS ──
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById('tab-'+this.dataset.tab).classList.add('active');
+    if(this.dataset.tab==='counter') renderCounter();
+  });
+});
+
+// ── RENDER ──
+function render(){
+  const ev=getEv();const gu=getGuests();
+  const sel=document.getElementById('ev-sel');
+  sel.innerHTML='';
+  D.ev.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.name;if(e.id===D.aid)o.selected=true;sel.appendChild(o);});
+  const vip=gu.filter(g=>g.cat==='Chief Guest'||g.cat==='Special Guest').length;
+  document.getElementById('s-tot').textContent=gu.length;
+  document.getElementById('s-vip').textContent=vip;
+  document.getElementById('s-inv').textContent=gu.length-vip;
+  document.getElementById('ev-display-name').textContent=ev?ev.name:'—';
+  if(!document.getElementById('edit-id').value)document.getElementById('g-code').value=ev?nextCode():'';
+  document.querySelectorAll('#g-form input:not([type=hidden]),#g-form select,#g-form button[type=submit]').forEach(el=>el.disabled=!ev);
+  document.getElementById('btn-print-all').disabled=!ev||!gu.length;
+  document.getElementById('btn-report').disabled=!ev||!gu.length;
+  renderTable();refreshPreview();
+  if(!ev)openModal(true);
+}
+
+function catBadge(c){
+  const m={'Chief Guest':['b-ch','ප්‍රධාන'],'Special Guest':['b-sp','විශේෂ'],'Invitee':['b-in','ආරාධිත'],'Staff':['b-st','කාර්ය']};
+  const[cls,lbl]=m[c]||['b-in','ආරාධිත'];
+  return `<span class="bdg ${cls}">${lbl}</span>`;
+}
+
+function renderTable(){
+  const tbody=document.getElementById('tbl');
+  const q=document.getElementById('srch').value.trim().toLowerCase();
+  const fc=document.getElementById('filt-cat').value;
+  let gu=[...getGuests()];
+  if(fc!=='all')gu=gu.filter(g=>g.cat===fc);
+  if(q)gu=gu.filter(g=>g.name.toLowerCase().includes(q)||g.code.toLowerCase().includes(q)||(g.desig||'').toLowerCase().includes(q));
+  gu.sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
+  if(!gu.length){tbody.innerHTML=`<tr><td colspan="6" class="empty-td">${getEv()?'අමුත්තන් ලියාපදිංචි කර නොමැත.':'නව වැඩසටහනක් සාදා ආරම්භ කරන්න.'}</td></tr>`;document.getElementById('btn-print-sel').disabled=true;return;}
+  tbody.innerHTML=gu.map(g=>`<tr>
+    <td><label class="chk"><input type="checkbox" class="rchk" data-id="${g.id}" onchange="chkSync()"><span class="chkbox"></span></label></td>
+    <td style="font-weight:700">${g.code}</td>
+    <td style="font-weight:600">${g.name}</td>
+    <td style="color:#555;font-size:.81rem">${g.desig||'—'}</td>
+    <td>${catBadge(g.cat)}</td>
+    <td><div class="racts">
+      <button class="tbl-btn tpr" onclick="printOne('${g.id}')" title="Print"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
+      <button class="tbl-btn" onclick="editG('${g.id}')" title="Edit"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+      <button class="tbl-btn tdel" onclick="delG('${g.id}')" title="Delete"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+    </div></td>
+  </tr>`).join('');
+  chkSync();
+}
+
+function chkSync(){
+  const all=[...document.querySelectorAll('.rchk')];const chk=[...document.querySelectorAll('.rchk:checked')];
+  document.getElementById('chk-all').checked=all.length>0&&all.length===chk.length;
+  document.getElementById('btn-print-sel').disabled=chk.length===0;
+}
+
+function refreshPreview(){
+  const ev=getEv();const ov=document.getElementById('g-override').value.trim();
+  const evName=ov||(ev?ev.name:'Event');
+  const eid=document.getElementById('edit-id').value;
+  let code=document.getElementById('g-code').value||'GSCS-000';
+  if(eid){const g=D.gu.find(x=>x.id===eid);if(g)code=g.code;}
+  const nm=(document.getElementById('g-name').value.trim()||'GUEST NAME').toUpperCase();
+  const dg=document.getElementById('g-desig').value.trim()||'Designation';
+  const bc=barSVG(code);
+  [1,2].forEach(n=>{
+    document.getElementById('pv-ev'+n).textContent=evName;
+    document.getElementById('pv-nm'+n).textContent=nm;
+    document.getElementById('pv-dg'+n).textContent=dg;
+    document.getElementById('pv-cd'+n).textContent=code;
+    document.getElementById('pv-bc'+n).innerHTML=bc;
+  });
+}
+
+// ── COUNTER TAB ──
+function renderCounter(){
+  const ev=getEv();
+  document.getElementById('counter-ev-name').textContent=ev?ev.name:'—';
+  const q=document.getElementById('c-srch').value.trim().toLowerCase();
+  let gu=[...getGuests()].sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
+  const att=gu.filter(g=>g.attended).length;
+  document.getElementById('cs-tot').textContent=gu.length;
+  document.getElementById('cs-att').textContent=att;
+  document.getElementById('cs-not').textContent=gu.length-att;
+  if(q)gu=gu.filter(g=>g.name.toLowerCase().includes(q)||g.code.toLowerCase().includes(q)||(g.desig||'').toLowerCase().includes(q));
+  const tbody=document.getElementById('c-tbl');
+  if(!gu.length){tbody.innerHTML=`<tr><td colspan="6" class="empty-td">${ev?'ලියාපදිංචි අමුත්තන් නොමැත.':'වැඩසටහනක් තෝරන්න.'}</td></tr>`;return;}
+  tbody.innerHTML=gu.map((g,i)=>`<tr class="${g.attended?'attended':''}">
+    <td style="font-weight:700;text-align:center">${i+1}</td>
+    <td style="font-weight:700">${g.code}</td>
+    <td style="font-weight:600">${g.name}</td>
+    <td style="color:#555;font-size:.81rem">${g.desig||'—'}</td>
+    <td>${catBadge(g.cat)}</td>
+    <td>
+      <button class="attend-btn ${g.attended?'yes':'not-yet'}" onclick="toggleAttend('${g.id}')">
+        ${g.attended?'✓ පැමිණියා':'○ නොපැමිණියා'}
+      </button>
+    </td>
+  </tr>`).join('');
+}
+
+function toggleAttend(id){
+  const g=D.gu.find(x=>x.id===id);if(!g)return;
+  g.attended=!g.attended;
+  saveDB();renderCounter();
+}
+
+document.getElementById('c-srch').addEventListener('input',renderCounter);
+
+// ── MODAL ──
+let forceM=false;
+function openModal(force){
+  forceM=!!force;
+  document.getElementById('modal-ev').classList.add('open');
+  document.getElementById('m-close').style.display=force?'none':'';
+  document.getElementById('m-cancel').style.display=force?'none':'';
+  setTimeout(()=>{const i=document.getElementById('ev-name');if(i)i.focus();},120);
+}
+function closeModal(){
+  if(forceM)return;
+  document.getElementById('modal-ev').classList.remove('open');
+  document.getElementById('ev-form').reset();
+  document.getElementById('ev-prefix').value='GSCS-';
+}
+document.getElementById('btn-add-ev').addEventListener('click',()=>openModal(false));
+document.getElementById('m-close').addEventListener('click',closeModal);
+document.getElementById('m-cancel').addEventListener('click',closeModal);
+document.getElementById('ev-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  const name=document.getElementById('ev-name').value.trim();if(!name)return;
+  let pfx=document.getElementById('ev-prefix').value.trim().toUpperCase()||'GSCS-';
+  if(!pfx.endsWith('-'))pfx+='-';
+  const id='ev'+Date.now();
+  D.ev.push({id,name,prefix:pfx});D.aid=id;forceM=false;
+  document.getElementById('modal-ev').classList.remove('open');
+  document.getElementById('ev-form').reset();document.getElementById('ev-prefix').value='GSCS-';
+  saveDB();render();
+});
+
+// ── EVENT SELECTOR ──
+document.getElementById('ev-sel').addEventListener('change',function(){D.aid=this.value;saveDB();render();});
+
+// ── GUEST FORM ──
+document.getElementById('g-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  const ev=getEv();if(!ev)return;
+  const name=document.getElementById('g-name').value.trim();if(!name)return;
+  const desig=document.getElementById('g-desig').value.trim();
+  const cat=document.getElementById('g-cat').value;
+  const ov=document.getElementById('g-override').value.trim();
+  const eid=document.getElementById('edit-id').value;
+  if(eid){
+    const g=D.gu.find(x=>x.id===eid);
+    if(g){g.name=name;g.desig=desig;g.cat=cat;g.ov=ov;}
+    document.getElementById('edit-id').value='';document.getElementById('g-submit-lbl').textContent='ලියාපදිංචි කරන්න';
+  }else{
+    D.gu.push({id:'g'+Date.now(),eid:D.aid,code:nextCode(),name,desig,cat,ov,attended:false,ts:Date.now()});
+  }
+  saveDB();this.reset();document.getElementById('edit-id').value='';document.getElementById('g-submit-lbl').textContent='ලියාපදිංචි කරන්න';
+  render();document.getElementById('g-name').focus();
+});
+document.getElementById('g-cancel').addEventListener('click',function(){
+  document.getElementById('g-form').reset();document.getElementById('edit-id').value='';document.getElementById('g-submit-lbl').textContent='ලියාපදිංචි කරන්න';render();
+});
+function editG(id){
+  const g=D.gu.find(x=>x.id===id);if(!g)return;
+  document.getElementById('edit-id').value=g.id;document.getElementById('g-name').value=g.name;
+  document.getElementById('g-desig').value=g.desig||'';document.getElementById('g-cat').value=g.cat;
+  document.getElementById('g-override').value=g.ov||'';document.getElementById('g-code').value=g.code;
+  document.getElementById('g-submit-lbl').textContent='යාවත්කාලීන කරන්න';
+  document.getElementById('g-name').focus();refreshPreview();
+}
+function delG(id){
+  const g=D.gu.find(x=>x.id===id);if(!g)return;
+  if(!confirm('"'+g.name+'" ඉවත් කිරීමට ස්ථිරද?'))return;
+  D.gu=D.gu.filter(x=>x.id!==id);
+  if(document.getElementById('edit-id').value===id){document.getElementById('g-form').reset();document.getElementById('edit-id').value='';document.getElementById('g-submit-lbl').textContent='ලියාපදිංචි කරන්න';}
+  saveDB();render();
+}
+
+// ── SELECT ALL ──
+document.getElementById('chk-all').addEventListener('change',function(){document.querySelectorAll('.rchk').forEach(c=>c.checked=this.checked);chkSync();});
+document.getElementById('srch').addEventListener('input',renderTable);
+document.getElementById('filt-cat').addEventListener('change',renderTable);
+['g-name','g-desig','g-override'].forEach(id=>document.getElementById(id).addEventListener('input',refreshPreview));
+document.getElementById('g-cat').addEventListener('change',refreshPreview);
+
+// ── PRINT: Label builder ──
+function makeLabel(g,ev,type){
+  const evN=g.ov||(ev?ev.name:'');
+  return `<div class="plabel">
+    <div class="lb-bank">GALAPITIYAGAMA SANASA BANK</div>
+    <div class="lb-event">${evN}</div>
+    <div class="lb-name">${g.name.toUpperCase()}</div>
+    <div class="lb-desig">${g.desig||''}</div>
+    <div class="lb-foot">
+      <div class="lb-bc">${barSVG(g.code)}</div>
+      <div class="lb-cbox"><div class="lb-code">${g.code}</div><div class="lb-type">${type}</div></div>
+    </div>
+  </div>`;
+}
+function doPrint(gs){
+  const ev=getEv();
+  gs.sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
+  let h='<div class="pr-labels"><div class="pg">';
+  gs.forEach((g,i)=>{
+    if(i>0&&i%8===0)h+='</div><div class="page-break"></div><div class="pg">';
+    h+=`<div class="pg-row">${makeLabel(g,ev,'SEAT COPY')}${makeLabel(g,ev,'GUEST COPY')}</div>`;
+  });
+  h+='</div></div>';
+  document.getElementById('print-area').innerHTML=h;
+  window.print();
+}
+
+// Print Selected
+document.getElementById('btn-print-sel').addEventListener('click',function(){
+  const ids=[...document.querySelectorAll('.rchk:checked')].map(c=>c.dataset.id);
+  const gs=D.gu.filter(g=>ids.includes(g.id));
+  if(gs.length)doPrint(gs);
+});
+
+// Print ALL Labels
+document.getElementById('btn-print-all').addEventListener('click',function(){
+  const gu=getGuests();
+  if(!gu.length){alert('ලැයිස්තුවේ අමුත්තන් නොමැත.');return;}
+  if(!confirm('සියලු අමුත්තන් '+gu.length+' දෙනෙකුගේ labels print කිරීමට ස්ථිරද?'))return;
+  doPrint(gu);
+});
+
+// Print One
+function printOne(id){const g=D.gu.find(x=>x.id===id);if(g)doPrint([g]);}
+
+// Print ATTENDANCE REPORT
+document.getElementById('btn-report').addEventListener('click',function(){
+  const ev=getEv();const gu=[...getGuests()].sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
+  if(!gu.length){alert('ලැයිස්තුවේ අමුත්තන් නොමැත.');return;}
+  const now=new Date().toLocaleString('si-LK');
+  const rows=gu.map((g,i)=>`<tr>
+    <td style="text-align:center;font-weight:700">${i+1}</td>
+    <td style="font-weight:700;white-space:nowrap">${g.code}</td>
+    <td style="font-weight:600">${g.name}</td>
+    <td style="font-size:8pt">${g.desig||'—'}</td>
+    <td style="text-align:center"><span class="rpt-circle"></span></td>
+    <td style="text-align:center"><span class="rpt-circle"></span></td>
+    <td style="min-width:35mm">&nbsp;</td>
+  </tr>`).join('');
+
+  const html=`<div class="pr-report">
+    <div class="rpt-bank">GALAPITIYAGAMA SANASA BANK</div>
+    <div class="rpt-ev">${ev.name}</div>
+    <div class="rpt-title">ආරාධිත අමුත්තන්ගේ ප්‍රවේශ ලේඛනය (Guest Attendance Register)</div>
+    <div class="rpt-meta">
+      <span>මුළු ලියාපදිංචි: <strong>${gu.length}</strong></span>
+      <span>දිනය: <strong>${now}</strong></span>
+    </div>
+    <table class="rpt-table">
+      <thead><tr>
+        <th width="30">අ.අ</th>
+        <th width="105">කේතය</th>
+        <th>නම</th>
+        <th width="130">තනතුර / ආයතනය</th>
+        <th width="45" style="text-align:center">✓</th>
+        <th width="45" style="text-align:center">✗</th>
+        <th width="120">අත්සන / සටහන</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="rpt-footer">
+      GALAPITIYAGAMA SANASA BANK &bull; ${ev.name} &bull; Generated: ${now}
+    </div>
+  </div>`;
+  document.getElementById('print-area').innerHTML=html;
+  window.print();
+});
+
+// ── EXPORT / IMPORT ──
+document.getElementById('btn-exp').addEventListener('click',function(){
+  const ev=getEv();const gu=getGuests();
+  if(!gu.length){alert('ලැයිස්තුවේ අමුත්තන් නොමැත.');return;}
+  const e=v=>'"'+(v||'').replace(/"/g,'""')+'"';
+  let c='Code,Name,Designation,Category,Attended\r\n';
+  gu.forEach(g=>{c+=`${e(g.code)},${e(g.name)},${e(g.desig)},${e(g.cat)},${e(g.attended?'Yes':'No')}\r\n`;});
+  const b=new Blob(['\uFEFF'+c],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='Guests_'+(ev?ev.name:'').replace(/[^a-zA-Z0-9]/g,'_').slice(0,28)+'.csv';a.click();
+});
+document.getElementById('btn-imp').addEventListener('click',()=>document.getElementById('csv-in').click());
+document.getElementById('csv-in').addEventListener('change',function(){
+  const f=this.files[0];if(!f)return;
+  const ev=getEv();if(!ev){alert('කරුණාකර පළමුව වැඩසටහනක් තෝරන්න.');return;}
+  const r=new FileReader();
+  r.onload=function(ev2){
+    const lines=ev2.target.result.replace(/\r/g,'').split('\n').filter(l=>l.trim());
+    if(lines.length<2){alert('CSV file හිස් ය.');return;}
+    const h=lines[0].toLowerCase().split(',').map(x=>x.replace(/"/g,'').trim());
+    const ni=h.indexOf('name'),di=h.indexOf('designation'),ci=h.indexOf('category');
+    if(ni<0){alert("'Name' column CSV file එකෙහි නොමැත.");return;}
+    let added=0;
+    for(let i=1;i<lines.length;i++){
+      const c=lines[i].split(',').map(x=>x.replace(/^"|"$/g,'').trim());
+      const name=c[ni];if(!name)continue;
+      const desig=di>=0?c[di]||'':'';const cr=ci>=0?c[ci]||'':'';
+      let cat='Invitee';
+      if(/chief/i.test(cr))cat='Chief Guest';else if(/special/i.test(cr))cat='Special Guest';else if(/staff/i.test(cr))cat='Staff';
+      D.gu.push({id:'g'+Date.now()+'i'+i,eid:D.aid,code:nextCode(),name,desig,cat,ov:'',attended:false,ts:Date.now()+i});
+      added++;
+    }
+    saveDB();render();alert(added?'අමුත්තන් '+added+' දෙනෙකු ඇතුළත් කරන ලදී!':'දත්ත නොමැත.');
+  };
+  r.readAsText(f);this.value='';
+});
+
+// ── RESET ──
+document.getElementById('btn-rst').addEventListener('click',function(){
+  const ev=getEv();if(!ev)return;
+  if(!confirm('"'+ev.name+'" සියලු දත්ත මකා දැමීමට ස්ථිරද?'))return;
+  D.gu=D.gu.filter(g=>g.eid!==D.aid);saveDB();render();
+});
+
+// ── BOOT ──
+loadDB();render();
+</script>
+</body>
+</html>
